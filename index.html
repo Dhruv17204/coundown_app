@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ElevateX — Technetics IT Services</title>
+    <meta name="description" content="ElevateX by Technetics IT Services — Enterprise Countdown System">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+
+        /* ─── CSS Variables ──────────────────────────────────────── */
+        :root {
+            --color-bg:        #f8fafc;
+            --color-surface:   rgba(255, 255, 255, 0.78);
+            --color-border:    rgba(30, 41, 59, 0.12);
+            --color-text:      #0f172a;
+            --color-muted:     #64748b;
+            --color-accent:    #2563eb;
+            --color-accent-dk: #1e3a5f;
+            --color-accent-lt: #3b82f6;
+            --color-green:     #10b981;
+            --color-pink:      #ec4899;
+            --radius-card:     28px;
+            --shadow-card:     0 32px 64px rgba(15,23,42,0.10), 0 8px 24px rgba(15,23,42,0.06);
+            --shadow-card-hov: 0 48px 80px rgba(15,23,42,0.15), 0 12px 32px rgba(15,23,42,0.08);
+            --transition:      all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* ─── Reset & Base ───────────────────────────────────────── */
+        *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+        html, body {
+            height: 100%;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background-color: var(--color-bg);
+            color: var(--color-text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* ─── Ambient Gradient Orbs ──────────────────────────────── */
+        body::before {
+            content: '';
+            position: fixed;
+            inset: 0;
+            background:
+                radial-gradient(ellipse 60% 50% at 15% 20%, rgba(219,234,254,0.65) 0%, transparent 70%),
+                radial-gradient(ellipse 50% 45% at 85% 80%, rgba(224,231,255,0.5) 0%, transparent 70%),
+                radial-gradient(ellipse 40% 35% at 50% 55%, rgba(241,245,249,0.8) 0%, transparent 60%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* ─── Particle Canvas ────────────────────────────────────── */
+        #bg-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+        }
+
+        /* ─── Page Layout ────────────────────────────────────────── */
+        .page-wrapper {
+            position: relative;
+            z-index: 10;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            width: 100%;
+            padding: 6rem 2rem 5rem;
+            gap: 2.5rem;
+            animation: fadeUp 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(28px); }
+            to   { opacity: 1; transform: translateY(0);    }
+        }
+
+        /* ─── Top Logo ───────────────────────────────────────────── */
+        .top-logo {
+            position: fixed;
+            top: 1.75rem;
+            right: 2rem;
+            height: 68px;
+            width: auto;
+            z-index: 100;
+            filter: drop-shadow(0 2px 8px rgba(15,23,42,0.10));
+            transition: var(--transition);
+        }
+        .top-logo:hover { transform: scale(1.04); }
+
+        /* ─── ElevateX Heading ───────────────────────────────────── */
+        .brand-block {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .brand-title {
+            font-size: clamp(3.5rem, 9vw, 7.5rem);
+            font-weight: 800;
+            letter-spacing: -3px;
+            line-height: 1;
+            color: var(--color-text);
+            position: relative;
+        }
+
+        .brand-title::after {
+            content: '';
+            position: absolute;
+            bottom: -6px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 40%;
+            height: 3px;
+            border-radius: 999px;
+            background: linear-gradient(90deg, var(--color-accent), var(--color-accent-lt));
+            opacity: 0.6;
+        }
+
+        .brand-subtitle {
+            font-size: 0.82rem;
+            font-weight: 500;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            color: var(--color-muted);
+            text-align: center;
+            line-height: 1.8;
+        }
+
+        /* ─── Countdown Card ─────────────────────────────────────── */
+        .card {
+            background: var(--color-surface);
+            backdrop-filter: blur(24px) saturate(160%);
+            -webkit-backdrop-filter: blur(24px) saturate(160%);
+            border: 1px solid var(--color-border);
+            border-radius: var(--radius-card);
+            padding: 3rem 5rem;
+            box-shadow: var(--shadow-card);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 0;
+            transition: var(--transition);
+            animation: float 6s ease-in-out infinite;
+        }
+
+        .card:hover {
+            box-shadow: var(--shadow-card-hov);
+            transform: translateY(-4px);
+            animation-play-state: paused;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50%       { transform: translateY(-8px); }
+        }
+
+        /* ─── Status Badge ───────────────────────────────────────── */
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: rgba(241,245,249,0.9);
+            border: 1px solid rgba(30,41,59,0.1);
+            border-radius: 999px;
+            padding: 0.35rem 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--color-green);
+            box-shadow: 0 0 0 0 rgba(16,185,129,0.6);
+            animation: ping 2s ease-in-out infinite;
+        }
+
+        .status-dot.running {
+            background: var(--color-accent);
+            box-shadow: 0 0 0 0 rgba(37,99,235,0.6);
+        }
+
+        @keyframes ping {
+            0%   { box-shadow: 0 0 0 0 rgba(16,185,129,0.6); }
+            60%  { box-shadow: 0 0 0 8px rgba(16,185,129,0); }
+            100% { box-shadow: 0 0 0 0 rgba(16,185,129,0);   }
+        }
+
+        @keyframes ping-blue {
+            0%   { box-shadow: 0 0 0 0 rgba(37,99,235,0.6); }
+            60%  { box-shadow: 0 0 0 8px rgba(37,99,235,0);  }
+            100% { box-shadow: 0 0 0 0 rgba(37,99,235,0);    }
+        }
+
+        .status-dot.running { animation-name: ping-blue; }
+
+        .status-label {
+            font-size: 0.75rem;
+            font-weight: 600;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--color-muted);
+        }
+
+        /* ─── Counter Number ─────────────────────────────────────── */
+        .counter-wrap {
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 0.5rem;
+        }
+
+        .counter-glow {
+            position: absolute;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(37,99,235,0.12) 0%, transparent 70%);
+            pointer-events: none;
+            transition: var(--transition);
+        }
+
+        #counter {
+            font-size: clamp(4rem, 7vw, 6rem);
+            font-weight: 900;
+            font-variant-numeric: tabular-nums;
+            background: linear-gradient(135deg, #1e40af 10%, #3b82f6 55%, #06b6d4 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            padding: 0.5rem 0;
+            transition: transform 0.12s ease;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* ─── Progress Bar ───────────────────────────────────────── */
+        .progress-wrap {
+            width: 100%;
+            margin-bottom: 2rem;
+        }
+
+        .progress-meta {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.72rem;
+            font-weight: 500;
+            color: var(--color-muted);
+            margin-bottom: 0.5rem;
+        }
+
+        .progress-track {
+            width: 100%;
+            height: 5px;
+            background: rgba(30,41,59,0.08);
+            border-radius: 999px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            width: 0%;
+            border-radius: 999px;
+            background: linear-gradient(90deg, #1e40af, #3b82f6, #06b6d4);
+            transition: width 0.5s linear;
+        }
+
+        /* ─── CTA Button ─────────────────────────────────────────── */
+        .btn {
+            padding: 0.9rem 3.2rem;
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            color: #fff;
+            background: linear-gradient(135deg, var(--color-accent-dk) 0%, var(--color-accent) 60%, var(--color-accent-lt) 100%);
+            border: none;
+            border-radius: 999px;
+            cursor: pointer;
+            box-shadow: 0 6px 20px rgba(37,99,235,0.30);
+            transition: var(--transition);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .btn::after {
+            content: '';
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(135deg, rgba(255,255,255,0.18), transparent);
+            border-radius: inherit;
+        }
+
+        .btn:hover:not(:disabled) {
+            transform: translateY(-3px);
+            box-shadow: 0 14px 32px rgba(37,99,235,0.42);
+        }
+
+        .btn:active:not(:disabled) { transform: translateY(0); }
+
+        .btn:disabled {
+            background: linear-gradient(135deg, #94a3b8, #cbd5e1);
+            color: #f8fafc;
+            box-shadow: none;
+            cursor: not-allowed;
+        }
+
+        /* ─── Footer ─────────────────────────────────────────────── */
+        .footer {
+            position: fixed;
+            bottom: 1.5rem;
+            left: 50%;
+            transform: translateX(-50%);
+            font-size: 0.72rem;
+            font-weight: 500;
+            letter-spacing: 1px;
+            color: var(--color-muted);
+            opacity: 0.7;
+            white-space: nowrap;
+            z-index: 100;
+        }
+
+    </style>
+</head>
+<body>
+
+    <canvas id="bg-canvas"></canvas>
+
+    <!-- Logo -->
+    <img src="TIS.png" alt="Technetics IT Services Logo" class="top-logo">
+
+    <!-- Main Content -->
+    <main class="page-wrapper">
+
+        <!-- ElevateX Brand -->
+        <div class="brand-block">
+            <h1 class="brand-title">ElevateX</h1>
+            <p class="brand-subtitle">
+                Building Scalable IT Solutions<br>
+                Developing Execution‑Ready Talent
+            </p>
+        </div>
+
+        <!-- Countdown Card -->
+        <div class="card">
+
+            <!-- Status Badge -->
+            <div class="status-badge">
+                <div class="status-dot" id="statusDot"></div>
+                <span class="status-label" id="statusLabel">System Ready</span>
+            </div>
+
+            <!-- Number -->
+            <div class="counter-wrap">
+                <div class="counter-glow" id="counterGlow"></div>
+                <div id="counter">1</div>
+            </div>
+
+            <!-- Progress -->
+            <div class="progress-wrap">
+                <div class="progress-meta">
+                    <span>Progress</span>
+                    <span id="progressPct">0%</span>
+                </div>
+                <div class="progress-track">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- CTA -->
+            <button class="btn" id="startButton">Start</button>
+
+        </div>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">Powered by Technetics IT Services</footer>
+
+    <script>
+        /* ── Countdown Logic ─────────────────────────────────────── */
+        const MAX = 2000;
+        let current = 1;
+        let timer   = null;
+
+        const counterEl  = document.getElementById('counter');
+        const progressEl = document.getElementById('progressFill');
+        const pctEl      = document.getElementById('progressPct');
+        const startBtn   = document.getElementById('startButton');
+        const statusDot  = document.getElementById('statusDot');
+        const statusLbl  = document.getElementById('statusLabel');
+
+        function updateProgress(n) {
+            const pct = Math.round(((n - 1) / (MAX - 1)) * 100);
+            progressEl.style.width = pct + '%';
+            pctEl.textContent = pct + '%';
+        }
+
+        startBtn.addEventListener('click', () => {
+            startBtn.disabled = true;
+            startBtn.textContent = 'Running…';
+            statusDot.classList.add('running');
+            statusLbl.textContent = 'Request Sent';
+
+            timer = setInterval(() => {
+                current++;
+                counterEl.textContent = current;
+                updateProgress(current);
+
+                /* Bump animation */
+                counterEl.style.transform = 'scale(1.06)';
+                setTimeout(() => { counterEl.style.transform = 'scale(1)'; }, 110);
+
+                if (current >= MAX) {
+                    clearInterval(timer);
+                    startBtn.textContent = 'Complete';
+                    statusDot.classList.remove('running');
+                    statusDot.style.background = '#06b6d4';
+                    statusLbl.textContent = 'Sequence Complete';
+                }
+            }, 500);
+        });
+
+        /* ── Particle Network ────────────────────────────────────── */
+        const canvas = document.getElementById('bg-canvas');
+        const ctx    = canvas.getContext('2d');
+        let W, H, pts;
+
+        const PARTICLE_COLOR  = 'rgba(148, 163, 184, 0.55)';
+        const LINE_MAX_DIST   = 145;
+        const SPEED           = 0.9;
+
+        class Pt {
+            constructor() { this.reset(); }
+            reset() {
+                this.x  = Math.random() * W;
+                this.y  = Math.random() * H;
+                this.vx = (Math.random() - 0.5) * SPEED;
+                this.vy = (Math.random() - 0.5) * SPEED;
+                this.r  = Math.random() * 1.8 + 1;
+            }
+            step() {
+                this.x += this.vx;
+                this.y += this.vy;
+                if (this.x < 0 || this.x > W) this.vx *= -1;
+                if (this.y < 0 || this.y > H) this.vy *= -1;
+            }
+            draw() {
+                ctx.beginPath();
+                ctx.arc(this.x, this.y, this.r, 0, Math.PI * 2);
+                ctx.fillStyle = PARTICLE_COLOR;
+                ctx.fill();
+            }
+        }
+
+        function resize() {
+            W = canvas.width  = window.innerWidth;
+            H = canvas.height = window.innerHeight;
+            const count = Math.floor((W * H) / 10000);
+            pts = Array.from({ length: count }, () => new Pt());
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, W, H);
+            pts.forEach(p => { p.step(); p.draw(); });
+
+            for (let i = 0; i < pts.length; i++) {
+                for (let j = i + 1; j < pts.length; j++) {
+                    const dx   = pts[i].x - pts[j].x;
+                    const dy   = pts[i].y - pts[j].y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < LINE_MAX_DIST) {
+                        ctx.beginPath();
+                        ctx.moveTo(pts[i].x, pts[i].y);
+                        ctx.lineTo(pts[j].x, pts[j].y);
+                        ctx.strokeStyle = `rgba(148,163,184,${0.28 * (1 - dist / LINE_MAX_DIST)})`;
+                        ctx.lineWidth   = 1;
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(draw);
+        }
+
+        window.addEventListener('resize', resize);
+        resize();
+        draw();
+    </script>
+</body>
+</html>
